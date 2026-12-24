@@ -1,6 +1,7 @@
 import pyglet
 
 from ui.color import Color
+from ui.hud.result import ResultScreen, result_title
 from ui.layout import Layout, Slot
 from ui.panels.arena_panel import ArenaPanel
 from ui.panels.log_panel import LogPanel
@@ -15,12 +16,15 @@ class HUDWindow(pyglet.window.Window):
     Панели регистрируются снаружи через self.layout.add_panel(slot, panel).
     """
 
-    def __init__(self, bridge, *args, **kwargs):
+    def __init__(self, bridge, *args, logs, on_restart, **kwargs):
         kwargs.setdefault("caption", "Combat HUD")
         kwargs.setdefault("resizable", True)
         super().__init__(*args, **kwargs)
 
         self._bridge = bridge
+        self._logs = logs
+        self._on_restart = on_restart
+        self._result = None
 
         pyglet.gl.glClearColor(
             Color.BACKGROUND.red / 255,
@@ -83,14 +87,20 @@ class HUDWindow(pyglet.window.Window):
         log = self.layout.get_panel(Slot.LEFT)
         if log is not None:
             log.draw()
+        if self._result:
+            self._result.batch.draw()
 
     def on_resize(self, w, h):
         super().on_resize(w, h)
         self.layout.on_resize(w, h)
+        if self._result:
+            self._result.resize(w, h)
 
     def on_key_press(self, symbol, modifiers):
         if symbol == pyglet.window.key.ESCAPE:
             self.close()
+        elif self._result and symbol in (pyglet.window.key.R, pyglet.window.key.ENTER):
+            self._on_restart()
         elif symbol == pyglet.window.key.TAB:
             self.toggle_log_panel()
 
@@ -100,6 +110,10 @@ class HUDWindow(pyglet.window.Window):
             log.on_scroll(int(scroll_y))
 
     def on_mouse_press(self, x, y, button, modifiers):
+        if self._result and button == pyglet.window.mouse.LEFT and self._result.restart_at(x, y):
+            self._on_restart()
+            return
+
         log = self.layout.get_panel(Slot.LEFT)
         if log is not None and log.on_mouse_press(x, y, button, modifiers):
             return
@@ -140,11 +154,28 @@ class HUDWindow(pyglet.window.Window):
             self._fps_frames = 0
         self._fps_label.text = f"FPS {self._fps:.0f}"
 
+        while not self._logs.empty():
+            self.append_log_line(str(self._logs.get_nowait()))
+
         snapshot = self._bridge.latest_snapshot()
         if snapshot is not None:
             self._last_snapshot = snapshot
+            if self._result is None:
+                title = result_title(snapshot)
+                if title:
+                    self._result = ResultScreen(title, self.width, self.height)
 
         self.layout.update(self._last_snapshot, dt)
+
+    def reset_duel(self, bridge, logs):
+        self._bridge = bridge
+        self._logs = logs
+        self._last_snapshot = None
+        self._result = None
+        self._log_panel = None
+        self._stats_panel = None
+        for slot in (Slot.CENTER, Slot.LEFT, Slot.RIGHT):
+            self.layout.remove_panel(slot)
 
     def _toggle_stats_panel(self, unit_id: int) -> None:
         stats = self._get_stats_panel()

@@ -1,7 +1,8 @@
 import json
+from queue import SimpleQueue
+
 import pyglet
 
-from ui.hud_window import HUDWindow
 from ui.layout import Slot
 
 
@@ -28,18 +29,25 @@ class HUDRenderer:
     }
 
     def __init__(self, bridge=None, config_path: str = "config/hud.json"):
-        self.bridge       = bridge
+        self.bridge = bridge
+        self.on_restart = None
+        self._logs = SimpleQueue()
         self._config_path = config_path
-        self._window: HUDWindow | None = None
+        self._window = None
 
     def run(self) -> None:
+        from ui.hud_window import HUDWindow
+
         cfg = self._load_config()
+        self._panel_names = cfg["panels"]
         self._window = HUDWindow(
             self.bridge,
+            logs=self._logs,
+            on_restart=self._restart,
             width=cfg["width"],
             height=cfg["height"],
         )
-        self._register_panels(cfg["panels"])
+        self._register_panels(self._panel_names)
         pyglet.app.run()
 
     # ------------------------------------------------------------------
@@ -66,16 +74,12 @@ class HUDRenderer:
                 slot, panel = builders[name]()
                 w.layout.add_panel(slot, panel)
 
-    def get_sink(self):
-        buffer = []
-        def sink(text):
-            line = str(text)
-            if self._window is None:
-                buffer.append(line)
-                return
+    def _restart(self):
+        self._logs = SimpleQueue()
+        self.on_restart()
+        self._window.reset_duel(self.bridge, self._logs)
+        self._register_panels(self._panel_names)
 
-            for buffered in buffer:
-                self._window.append_log_line(buffered)
-            buffer.clear()
-            self._window.append_log_line(line)
-        return sink
+    def get_sink(self):
+        # The simulation thread only enqueues messages. Pyglet owns the panels.
+        return self._logs.put
