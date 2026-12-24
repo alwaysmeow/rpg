@@ -1,0 +1,21 @@
+# RPG development guidelines
+
+This project is an original RPG built on a custom Python simulation engine.
+
+If `AGENTS.local.md` exists beside this file, read it before starting work and apply its additional collaboration preferences. If absent, proceed with these guidelines.
+
+## Architecture
+
+- `engine/` owns simulation time, entities, components, scheduling and event delivery. Preserve fixed-step simulation and keep the engine independent of `game/` and `ui/`.
+- `game/` owns RPG rules. Use components for state, systems for mechanics and behaviours for composing abilities and effects. Keep simulation runnable without a graphical window.
+- Use commands to request scheduled actions and events to report what happened. Check execution order and cancellation semantics before changing the scheduler.
+- `ui/` owns Pyglet rendering and input. Read simulation state through snapshots and the bridge. Keep gameplay decisions and direct world mutations out of the renderer.
+- `config/` holds runtime settings, `templates/` holds entity data and `dev/` contains development scenarios.
+
+## Run and verify
+
+- Run commands from the repository root using Python 3.11. Launch the graphical app with `python3.11 main.py`. The app uses Pyglet and Rich.
+- For a headless duel, create a `GameWorld`, call `dev.test_scripts.test_script(world)`, attach `ui.logger.Logger(world, sink=lambda _: None)` to `world.logger` and advance with `world.update(1 / 60)`. This scenario has no assertions of its own.
+- Reproduce bugs before fixing them when possible. Control randomness, use fixed simulation steps and add focused regression tests for changed behaviour.
+- Check relevant boundary cases, such as entity ID zero, simultaneous lethal hits or commands pending after combat ends.
+- Report what you ran, what you observed and what remains unverified. Distinguish headless checks from visual inspection.
