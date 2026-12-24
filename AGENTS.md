@@ -4,6 +4,10 @@ This project is an original RPG built on a custom Python simulation engine.
 
 If `AGENTS.local.md` exists beside this file, read it before starting work and apply its additional collaboration preferences. If absent, proceed with these guidelines.
 
+## Language
+
+Always use English for all project content, including file names, identifiers, comments, docstrings, documentation, tests, configuration, UI text, log messages and commit messages. Use the user's preferred language in conversation.
+
 ## Architecture
 
 - `engine/` owns simulation time, entities, components, scheduling and event delivery. Preserve fixed-step simulation and keep the engine independent of `game/` and `ui/`.
