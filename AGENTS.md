@@ -8,6 +8,13 @@ If `AGENTS.local.md` exists beside this file, read it before starting work and a
 
 Always use English for all project content, including file names, identifiers, comments, docstrings, documentation, tests, configuration, UI text, log messages and commit messages. Use the user's preferred language in conversation.
 
+## Project workflows
+
+- For `$project-review` alone, run the skill locally. If unavailable, read `.agents/skills/project-review/SKILL.md` or fall back to `dev/skills/project-review/SKILL.md`.
+- When asked to use `project_lead`, delegate the review once to that role. If unavailable, ask one fresh subagent to follow `developer_instructions` in `.codex/agents/project-lead.toml` or `dev/agents/project-lead.toml`. Pass the current goal and constraints. If delegation is unavailable, apply the profile locally. Disclose fallbacks and avoid a second review pass.
+- If the requested `$fix-bug` skill is unavailable, disclose the fallback and follow `.agents/skills/fix-bug/SKILL.md` manually.
+- When the user requests an independent `reviewer`, spawn the named `reviewer` agent with the scope and requirements, omitting the proposed solution. If the role is unavailable, disclose the fallback and ask a fresh subagent to follow `developer_instructions` in `.codex/agents/reviewer.toml`. If delegation is unavailable, disclose that the review is local.
+
 ## Architecture
 
 - `engine/` owns simulation time, entities, components, scheduling and event delivery. Preserve fixed-step simulation and keep the engine independent of `game/` and `ui/`.

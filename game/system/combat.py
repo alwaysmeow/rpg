@@ -1,8 +1,9 @@
 from engine.system.system import System
 
-from game.tag.tag import Combat, Dead
+from game.tag.tag import Combat, Dead, Autocast
 
 from game.component.target import Target
+from game.component.ability import Owner
 from game.component.combat import CombatParticipation, CombatState
 from game.component.effect import Effects
 
@@ -38,9 +39,29 @@ class CombatSystem(System):
 
     def combat_end(self, combat_id):
         teams = self._get_teams(combat_id)
+        state = self.world.get_component(combat_id, CombatState)
+        state.active = False
+        state.winner = self._get_winner(teams)
+        self._stop_all_autoattacks(teams)
         self._unset_all_targets(combat_id)
         self._remove_all_effects(combat_id)
         return CombatEndEvent(combat_id, teams)
+
+    def _get_winner(self, teams):
+        for team_index, team in enumerate(teams):
+            if any(not self.world.has_tag(unit_id, Dead) for unit_id in team):
+                return team_index
+        return None
+
+    def _stop_all_autoattacks(self, teams):
+        for team in teams:
+            for unit_id in team:
+                abilities = self.world.query_by_component(
+                    Owner,
+                    include_filters={"unit_id": [unit_id]},
+                )
+                for ability_id in abilities:
+                    self.world.remove_tag(ability_id, Autocast)
 
     def _find_new_target(self, enemies):
         for enemy_id in enemies:

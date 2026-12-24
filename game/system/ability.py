@@ -86,25 +86,29 @@ class AbilitySystem(System):
 
         # Check cooldown
         if not self._is_ability_ready(ability_id):
-            self.world.logger.error("Spell is not ready. Cast isn't possible.")
+            self._log_cast_error("Spell is not ready. Cast isn't possible.")
             return False
 
         # Check is caster alive
-        if caster_id and self.world.has_tag(caster_id, Dead):
-            self.world.logger.error("Caster should be alive. Cast isn't possible.")
+        if caster_id is not None and self.world.has_tag(caster_id, Dead):
+            self._log_cast_error("Caster should be alive. Cast isn't possible.")
             return False
 
         # Check target if it's target ability
         if TargetAbility in ability_tags and target_id is None:
-            self.world.logger.error("Casting of this ability needs target. Cast isn't possible.")
+            self._log_cast_error("Casting of this ability needs target. Cast isn't possible.")
             return False
         
         # Check resources
         if not self._enough_resources(ability_id):
-            self.world.logger.error("Not enough resources. Cast isn't possible.")
+            self._log_cast_error("Not enough resources. Cast isn't possible.")
             return False
 
         return True
+
+    def _log_cast_error(self, message):
+        if self.world.logger is not None:
+            self.world.logger.error(message)
 
     def _is_ability_ready(self, ability_id):
         cooldown = self.world.get_component(ability_id, Cooldown)
