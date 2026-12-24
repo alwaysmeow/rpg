@@ -43,9 +43,10 @@ class StatsSystem(System):
         iterations = 0
 
         while pending_statrefs and iterations < max_iterations:
-            updated |= self._stats_update_round(entity_id, pending_statrefs)
-
-            pending_statrefs = self._resolve_dependencies(entity_id, pending_statrefs)
+            round_updates = self._stats_update_round(entity_id, pending_statrefs)
+            updated |= round_updates
+            # Include effective values computed alongside their base values.
+            pending_statrefs = self._resolve_dependencies(entity_id, set(round_updates))
             iterations += 1
         
         return StatsUpdateEvent(entity_id, updated)

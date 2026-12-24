@@ -50,10 +50,12 @@ Test the last case separately by requesting a targeted ability without a target.
 
 **Health regeneration uses a stale maximum HP value.**
 
+**Fixed.** Both duel participants start at 1 HP/s with 100 max HP. [Regression tests](../../dev/tests/test_bug_04.py) cover initialization and changes in both directions as strength increases and decreases.
+
 Start the duel. After the first step, check `Health.effective_max_value` and `Health.effective_regen` for both units.
 
 **Observed.** With 100 max HP and zero strength, [HealthRegenFormula](../../game/core/formula.py) yields 1 HP/s. The simulation produced 0. Explicitly recalculating with `StatRef(Health, "effective_max_value")` restored the rate to 1.
 
-**Cause.** [StatsSystem.update_stats](../../game/system/stats/stats.py) resolves dependencies from the original request and misses the automatically updated maximum.
+**Cause.** [StatsSystem.update_stats](../../game/system/stats/stats.py) previously resolved dependencies only from requested fields. It now includes all fields recalculated in the current round, including the effective maximum.
 
 **Acceptance criteria.** Regeneration starts at 1 HP/s without manual recalculation and updates whenever maximum HP changes.
