@@ -47,12 +47,13 @@ class DamageSystem(System):
         amount = self._apply_modifiers(damage, amount)
         amount = self._apply_resistance(damage, amount)
         amount = self._round_amount(amount)
-        amount = self._apply_for_unit(damage.target_id, amount)
+        before = health.value
+        health.value -= amount
 
-        if self._check_death(damage.target_id):
+        if before > 0 and health.value <= 0 and not self.world.has_tag(damage.target_id, Dead):
             self.schedule(DeathCommand(damage.target_id, damage.source_id))
         
-        return round(amount)
+        return round(before - health.value)
 
     def _apply_modifiers(self, damage, amount):
         # TODO: modifiers processing
@@ -88,20 +89,3 @@ class DamageSystem(System):
         # Rounds fractional damage probabilistically
         ceil = amount % 1 > random()
         return int(amount) + int(ceil)
-
-    def _apply_for_unit(self, target_id, amount):
-        health = self.world.get_component(target_id, Health)
-
-        if not health:
-            return 0
-        
-        before = health.value
-        health.value -= amount
-        
-        return before - health.value
-    
-    def _check_death(self, target_id):
-        health = self.world.get_component(target_id, Health)
-        if health and health.value <= 0:
-            return True
-        return False

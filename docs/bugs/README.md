@@ -1,12 +1,12 @@
 # RPG bug tracker
 
-The audit covered game revision `05742f2` on 24 December 2026. All issues remain open. BUG-01 through BUG-06 retain their original report IDs. All times refer to the simulation clock.
+The audit covered game revision `05742f2` on 24 December 2026. BUG-01 through BUG-06 retain their original report IDs. All times refer to the simulation clock.
 
 | ID | Symptom | Audit evidence |
 | --- | --- | --- |
 | [BUG-01](combat.md#bug-01) | Unit 0 keeps attacking after death | Reproduced |
-| [BUG-02](combat.md#bug-02) | A single death triggers multiple events | Reproduced |
-| [BUG-03](combat.md#bug-03) | Autoattacks resume after combat and crash the simulation when no logger is set | Reproduced |
+| [BUG-02](combat.md#bug-02) | A single death triggers multiple events | Reproduced, fixed |
+| [BUG-03](combat.md#bug-03) | Autoattacks resume after combat and crash the simulation when no logger is set | Reproduced, fixed |
 | [BUG-04](combat.md#bug-04) | At 100 max HP, regeneration is 0 instead of 1 HP/s | Reproduced |
 | [BUG-05](effects.md#bug-05) | Reapplying an effect restores cancelled ticks | Reproduced |
 | [BUG-06](effects.md#bug-06) | An effect deals damage after it expires | Reproduced with a manually set duration |

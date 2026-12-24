@@ -20,17 +20,21 @@
 
 **A single death triggers multiple DeathEvent instances.**
 
+**Fixed.** Damage now schedules death only when a living target drops from positive HP to zero. The three-unit scenario produced one death for unit 2. [Regression tests](../../dev/tests/test_bug_02.py) cover simultaneous hits from different sources and repeated damage over time.
+
 Repeat BUG-01 with unit 2 as the victim. Queue `DamageCommand(4, 2, DamageType.Pure, 100)` twice before advancing to the next step.
 
 **Observed.** Two `DeathEvent` instances fired for unit 2 at 0.517 s. Hitting a target already at zero HP also triggers death processing.
 
-**Cause.** [DamageSystem._process_damage](../../game/system/damage.py) checks remaining HP after every hit. The second hit can land before the pending death command sets the `Dead` tag.
+**Cause.** [DamageSystem._process_damage](../../game/system/damage.py) checked only remaining HP after each hit. The second hit can land before the pending death command sets the `Dead` tag.
 
 **Acceptance criteria.** Each transition from alive to dead emits exactly one death event. Test both simultaneous hits and subsequent damage over time.
 
 ## BUG-03
 
 **Combat state, autoattacks and logging after a duel ends.**
+
+**Fixed.** In the standard duel with and without a logger, combat ended once with `active=False` and `winner=1` (team index). Both cooldowns expired without new casts or errors. A separate targeted cast without a target was safely rejected without a logger. See the [regression tests](../../dev/tests/test_bug_03.py).
 
 Run the README example. Inspect `CombatState` using the combat ID from `CombatEndEvent`. Repeat without assigning `world.logger`.
 
