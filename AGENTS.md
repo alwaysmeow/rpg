@@ -10,6 +10,8 @@ Always use English for all project content, including file names, identifiers, c
 
 ## Project workflows
 
+- For a requirements interview or an explicit `analyst` request, apply the `analyst` profile in the current chat so the owner can answer directly. Read `.codex/agents/analyst.toml` if present, otherwise `dev/agents/analyst.toml`. Keep the interview in one conversation.
+- For project planning, read `docs/vision.md` and relevant linked requirements. Base priorities on confirmed outcomes and label assumptions about open decisions.
 - For `$project-review` alone, run the skill locally. If unavailable, read `.agents/skills/project-review/SKILL.md` or fall back to `dev/skills/project-review/SKILL.md`.
 - When asked to use `project_lead`, delegate the review once to that role. If unavailable, ask one fresh subagent to follow `developer_instructions` in `.codex/agents/project-lead.toml` or `dev/agents/project-lead.toml`. Pass the current goal and constraints. If delegation is unavailable, apply the profile locally. Disclose fallbacks and avoid a second review pass.
 - If the requested `$fix-bug` skill is unavailable, disclose the fallback and follow `.agents/skills/fix-bug/SKILL.md` manually.
