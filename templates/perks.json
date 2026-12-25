@@ -1,0 +1,22 @@
+{
+  "bloodlust": {
+    "name": "Bloodlust", "description": "Heal 3 HP per attack",
+    "cost": 0, "start": true, "excludes": ["vampirism"],
+    "effects": {"heal_on_attack": 3}
+  },
+  "vampirism": {
+    "name": "Vampirism", "description": "Heal 20% of damage dealt",
+    "cost": 0, "start": true,
+    "effects": {"life_steal": 0.2}
+  },
+  "quick": {
+    "name": "Quick strikes", "description": "+50% attack speed",
+    "cost": 10, "requires_any": ["bloodlust", "vampirism"], "excludes": ["heavy"],
+    "effects": {"attack_speed": 0.5}
+  },
+  "heavy": {
+    "name": "Heavy blows", "description": "+50% attack damage",
+    "cost": 10, "requires_any": ["bloodlust", "vampirism"],
+    "effects": {"attack_damage": 0.5}
+  }
+}

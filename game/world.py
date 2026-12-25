@@ -1,3 +1,8 @@
+from queue import SimpleQueue
+
+from engine.system.event.event import EventSystem
+from game.system.duel import DuelSystem
+from game.system.perks import PerkSystem
 from engine.world import World
 
 from game.system.combat import CombatSystem
@@ -26,6 +31,10 @@ class GameWorld(World):
         self.registry_system(AttackSpeedSystem(self))
         self.registry_system(EffectSystem(self))
 
+        self.inputs = SimpleQueue()
+        self.registry_system(PerkSystem(self))
+        self.registry_system(DuelSystem(self))
+
         self.unit_builder = UnitBuilder(self)
 
         # Temporary object
@@ -34,6 +43,14 @@ class GameWorld(World):
         self.logger = logger
 
     def update(self, delta):
+        while not self.inputs.empty():
+            self.schedule(self.inputs.get_nowait())
+
+        # While choosing perks, process requests without advancing combat time.
+        if self.get_system(DuelSystem).awaiting_input():
+            self.get_system(EventSystem).process(self.now())
+            return
+
         self.get_system(CooldownSystem).update(delta)
         self.get_system(ResourceSystem).update(delta)
         self.get_system(EffectSystem).update(delta)

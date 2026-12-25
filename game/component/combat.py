@@ -7,3 +7,9 @@ class CombatState:
     def __init__(self):
         self.active = True
         self.winner = None
+
+class Duel:
+    def __init__(self, opponent_id):
+        self.opponent_id = opponent_id
+        self.combat_id = None
+        self.started_at = 0.0

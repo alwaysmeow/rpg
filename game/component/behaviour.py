@@ -1,7 +1,7 @@
 def _composite_method(name):
-    def method(self, world, entity_id):
+    def method(self, world, entity_id, *args):
         for b in self.behaviours:
-            getattr(b, name)(world, entity_id)
+            getattr(b, name)(world, entity_id, *args)
     method.__name__ = name
     return method
 
@@ -10,6 +10,8 @@ class Behaviour:
     def on_apply(self, world, entity_id): pass
     def on_tick(self, world, entity_id): pass
     def on_remove(self, world, entity_id): pass
+
+    def on_damage_dealt(self, world, entity_id, event): pass
 
     # Ability behaviours
     def on_attack(self, world, effect_id): pass
@@ -24,6 +26,7 @@ class CompositeBehaviour(Behaviour):
     on_tick = _composite_method("on_tick")
     on_remove = _composite_method("on_remove")
 
+    on_damage_dealt = _composite_method("on_damage_dealt")
     on_attack = _composite_method("on_attack")
     on_cast = _composite_method("on_cast")
     on_cast_end = _composite_method("on_cast_end")

@@ -76,3 +76,9 @@ class ResourceRestoreEvent(BaseEvent):
 class UseResourceEvent(BaseEvent):
     entity_id: int
     resource: Dict[type, int]
+
+@dataclass
+class PerkLearnedEvent(BaseEvent):
+    unit_id: int
+    perk_id: int
+    key: str

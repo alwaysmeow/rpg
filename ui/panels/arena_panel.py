@@ -42,7 +42,7 @@ class ArenaPanel(Panel):
             return
 
         if self._clock:
-            self._clock.update(snapshot.time)
+            self._clock.update(snapshot.duel_time if snapshot.duel_time is not None else snapshot.time)
 
         entities = snapshot.entities
 

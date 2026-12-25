@@ -30,7 +30,7 @@ class HUDRenderer:
 
     def __init__(self, bridge=None, config_path: str = "config/hud.json"):
         self.bridge = bridge
-        self.on_restart = None
+        self.submit = None
         self._logs = SimpleQueue()
         self._config_path = config_path
         self._window = None
@@ -43,7 +43,7 @@ class HUDRenderer:
         self._window = HUDWindow(
             self.bridge,
             logs=self._logs,
-            on_restart=self._restart,
+            submit=self.submit,
             width=cfg["width"],
             height=cfg["height"],
         )
@@ -73,12 +73,6 @@ class HUDRenderer:
             if name in builders:
                 slot, panel = builders[name]()
                 w.layout.add_panel(slot, panel)
-
-    def _restart(self):
-        self._logs = SimpleQueue()
-        self.on_restart()
-        self._window.reset_duel(self.bridge, self._logs)
-        self._register_panels(self._panel_names)
 
     def get_sink(self):
         # The simulation thread only enqueues messages. Pyglet owns the panels.

@@ -44,7 +44,7 @@ class ResultScreen:
         self._caption = pyglet.text.Label("BATTLE OVER", font_size=13,
                                          color=Color.COMBAT_BG.rgba, **style)
         self._title = pyglet.text.Label(title, font_size=24, **style)
-        self._action = pyglet.text.Label("Play again  [R]", font_size=16,
+        self._action = pyglet.text.Label("Perk tree  [R]", font_size=16,
                                         color=Color.COMBAT_LABEL.rgba, **style)
         self.resize(width, height)
 

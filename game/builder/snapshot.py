@@ -1,6 +1,11 @@
 import json
 
 from game.core.snapshot import Snapshot
+from game.component.combat import Duel
+from game.component.perks import LearnedPerks
+from game.system.duel import DuelSystem
+from game.system.perks import PerkSystem
+from game.tag.tag import Player
 
 def is_json_serializable(value):
     try:
@@ -37,10 +42,17 @@ class SnapshotBuilder:
 
                     # Behaviours, Formulas, Stats are not in snapshot
                     if is_json_serializable(value):
-                        snapshot_item[key] = value
+                        snapshot_item[key] = value.copy() if isinstance(value, dict) else value
 
                 entities[entity_id][component_name] = snapshot_item
 
         snapshot.entities = entities
 
+        for player in world.query_by_tag(Player):
+            duel = world.get_component(player, Duel)
+            if duel and world.has_component(player, LearnedPerks):
+                snapshot.player_id = player
+                snapshot.duel_time = world.now() - duel.started_at
+                if not world.get_system(DuelSystem).active(duel):
+                    snapshot.perks = world.get_system(PerkSystem).snapshot(player)
         return snapshot

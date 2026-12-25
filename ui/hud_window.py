@@ -1,6 +1,8 @@
 import pyglet
 
+from game.core.command import LearnPerkCommand, StartDuelCommand
 from ui.color import Color
+from ui.hud.perks import PerkScreen
 from ui.hud.result import ResultScreen, result_title
 from ui.layout import Layout, Slot
 from ui.panels.arena_panel import ArenaPanel
@@ -16,15 +18,18 @@ class HUDWindow(pyglet.window.Window):
     Панели регистрируются снаружи через self.layout.add_panel(slot, panel).
     """
 
-    def __init__(self, bridge, *args, logs, on_restart, **kwargs):
+    def __init__(self, bridge, *args, logs, submit, **kwargs):
         kwargs.setdefault("caption", "Combat HUD")
         kwargs.setdefault("resizable", True)
         super().__init__(*args, **kwargs)
 
         self._bridge = bridge
         self._logs = logs
-        self._on_restart = on_restart
+        self._submit = submit
         self._result = None
+        self._perks = None
+        self._perk_data = None
+        self.set_minimum_size(680, 500)
 
         pyglet.gl.glClearColor(
             Color.BACKGROUND.red / 255,
@@ -80,8 +85,15 @@ class HUDWindow(pyglet.window.Window):
     # Pyglet callbacks
     # ------------------------------------------------------------------
 
+    def _show_perks(self):
+        self._perk_data = self._last_snapshot.perks
+        self._perks = PerkScreen(self._perk_data, self.width, self.height)
+
     def on_draw(self):
         self.clear()
+        if self._perks:
+            self._perks.batch.draw()
+            return
         self._batch.draw()
         # LogPanel использует отдельный батч (перестраивается по dirty-флагу)
         log = self.layout.get_panel(Slot.LEFT)
@@ -93,14 +105,19 @@ class HUDWindow(pyglet.window.Window):
     def on_resize(self, w, h):
         super().on_resize(w, h)
         self.layout.on_resize(w, h)
+        if self._perks:
+            self._perks.resize(w, h)
         if self._result:
             self._result.resize(w, h)
 
     def on_key_press(self, symbol, modifiers):
         if symbol == pyglet.window.key.ESCAPE:
             self.close()
+        elif self._perks:
+            if self._perks.ready and symbol == pyglet.window.key.ENTER:
+                self._submit(StartDuelCommand(self._last_snapshot.player_id))
         elif self._result and symbol in (pyglet.window.key.R, pyglet.window.key.ENTER):
-            self._on_restart()
+            self._show_perks()
         elif symbol == pyglet.window.key.TAB:
             self.toggle_log_panel()
 
@@ -110,8 +127,18 @@ class HUDWindow(pyglet.window.Window):
             log.on_scroll(int(scroll_y))
 
     def on_mouse_press(self, x, y, button, modifiers):
+        if self._perks:
+            if button == pyglet.window.mouse.LEFT:
+                if self._perks.fight and (x, y) in self._perks.fight:
+                    self._submit(StartDuelCommand(self._last_snapshot.player_id))
+                    return
+                for key, card in self._perks.buttons.items():
+                    if (x, y) in card:
+                        self._submit(LearnPerkCommand(self._last_snapshot.player_id, key))
+                        return
+            return
         if self._result and button == pyglet.window.mouse.LEFT and self._result.restart_at(x, y):
-            self._on_restart()
+            self._show_perks()
             return
 
         log = self.layout.get_panel(Slot.LEFT)
@@ -160,22 +187,16 @@ class HUDWindow(pyglet.window.Window):
         snapshot = self._bridge.latest_snapshot()
         if snapshot is not None:
             self._last_snapshot = snapshot
-            if self._result is None:
-                title = result_title(snapshot)
-                if title:
-                    self._result = ResultScreen(title, self.width, self.height)
+            if snapshot.perks is None:
+                self._perks = self._perk_data = self._result = None
+            elif self._perks or result_title(snapshot) is None:
+                if self._perk_data != snapshot.perks:
+                    self._show_perks()
+                return
+            elif self._result is None:
+                self._result = ResultScreen(result_title(snapshot), self.width, self.height)
 
         self.layout.update(self._last_snapshot, dt)
-
-    def reset_duel(self, bridge, logs):
-        self._bridge = bridge
-        self._logs = logs
-        self._last_snapshot = None
-        self._result = None
-        self._log_panel = None
-        self._stats_panel = None
-        for slot in (Slot.CENTER, Slot.LEFT, Slot.RIGHT):
-            self.layout.remove_panel(slot)
 
     def _toggle_stats_panel(self, unit_id: int) -> None:
         stats = self._get_stats_panel()

@@ -33,6 +33,11 @@ class CombatSystem(System):
 
         return combat_id
     
+    def restart_combat(self, combat_id):
+        self.world.add_component(combat_id, CombatState())
+        self._update_all_targets(combat_id)
+        return self.combat_start(combat_id)
+
     def combat_start(self, combat_id):
         teams = self._get_teams(combat_id)
         return CombatStartEvent(combat_id, teams)

@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from typing import Set, List
 
 from engine.core.command import Command
@@ -179,3 +180,21 @@ class UseResourceCommand(Command[UseResourceEvent]):
     def execute(self, world) -> UseResourceEvent:
         from game.system.resource import ResourceSystem
         return world.get_system(ResourceSystem).use_resource(self.entity_id, self.resource)
+
+@dataclass
+class LearnPerkCommand(Command[PerkLearnedEvent]):
+    unit_id: int
+    key: str
+
+    def execute(self, world):
+        from game.system.perks import PerkSystem
+        return world.get_system(PerkSystem).learn(self.unit_id, self.key)
+
+
+@dataclass
+class StartDuelCommand(Command[CombatStartEvent]):
+    unit_id: int
+
+    def execute(self, world):
+        from game.system.duel import DuelSystem
+        return world.get_system(DuelSystem).start(self.unit_id)
