@@ -14,6 +14,8 @@ Always use English for all project content, including file names, identifiers, c
 - For project planning, read `docs/vision.md` and relevant linked requirements. Base priorities on confirmed outcomes and label assumptions about open decisions.
 - For `$project-review` alone, run the skill locally. If unavailable, read `.agents/skills/project-review/SKILL.md` or fall back to `dev/skills/project-review/SKILL.md`.
 - When asked to use `project_lead`, delegate the review once to that role. If unavailable, ask one fresh subagent to follow `developer_instructions` in `.codex/agents/project-lead.toml` or `dev/agents/project-lead.toml`. Pass the current goal and constraints. If delegation is unavailable, apply the profile locally. Disclose fallbacks and avoid a second review pass.
+- For an explicit `developer` request, apply `.codex/agents/developer.toml` in the current chat so the owner can discuss decisions directly. If the owner requests delegation, pass the agreed scope and decisions to the named role and relay unresolved questions.
+- For RPG feature implementation or a scoped refactor, use `$implement-feature`. If unavailable, read `.agents/skills/implement-feature/SKILL.md`. Keep design discussions read-only until implementation is requested.
 - If the requested `$fix-bug` skill is unavailable, disclose the fallback and follow `.agents/skills/fix-bug/SKILL.md` manually.
 - When the user requests an independent `reviewer`, spawn the named `reviewer` agent with the scope and requirements, omitting the proposed solution. If the role is unavailable, disclose the fallback and ask a fresh subagent to follow `developer_instructions` in `.codex/agents/reviewer.toml`. If delegation is unavailable, disclose that the review is local.
 
