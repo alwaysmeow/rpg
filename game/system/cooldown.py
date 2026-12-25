@@ -23,17 +23,15 @@ class CooldownSystem(System):
     def cooldown_unset(self, ability_id):
         return CooldownUnsetEvent(ability_id)
 
-    def _update_ability_cooldown(self, cooldown, delta):
-        old_value = cooldown.value
-        cooldown.value += cooldown.effective_regen * delta
-        return cooldown.value - old_value
-
     def update(self, delta):
-        for ability_id in self.world.components[Cooldown]:
-            cooldown = self.world.get_component(ability_id, Cooldown)
-
-            progress = 0
-            progress = self._update_ability_cooldown(cooldown, delta)
-            
-            if progress and progress > 0 and cooldown.value >= 1:
-                self.schedule(CooldownUnsetCommand(ability_id))
+        for ability_id, cooldown in self.world.components[Cooldown].items():
+            before = cooldown.value
+            rate = cooldown.effective_regen
+            cooldown.value += rate * delta
+            if before < 1 <= cooldown.value:
+                # Keep the original queue position relative to damage and other
+                # abilities. Only the event reports when the meter reached one.
+                elapsed = min(delta, (1 - before) / rate)
+                command = CooldownUnsetCommand(ability_id)
+                command._event_time = self.world.now() + elapsed
+                self.schedule(command)

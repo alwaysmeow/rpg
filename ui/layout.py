@@ -58,6 +58,14 @@ class Layout:
     def get_panel(self, slot: Slot) -> Panel | None:
         return self._panels.get(slot)
 
+    def overlay_at(self, px: int, py: int) -> bool:
+        for slot in (Slot.LEFT, Slot.RIGHT):
+            if slot in self._panels:
+                x, y, width, height = self._rect_for(slot)
+                if x <= px <= x + width and y <= py <= y + height:
+                    return True
+        return False
+
     # ------------------------------------------------------------------
 
     def update(self, snapshot, dt: float) -> None:

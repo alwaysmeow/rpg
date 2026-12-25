@@ -1,6 +1,10 @@
 from dataclasses import dataclass
 from typing import Set
 
+
+DURATION_EPSILON = 1e-10
+
+
 @dataclass
 class EffectSource:
     entity_id: int
@@ -12,6 +16,7 @@ class EffectTarget:
 @dataclass
 class EffectDuration:
     remaining: float | None
+    next_tick: float | None = None
 
 class Effects:
     def __init__(self, stats: Set[int] | None = None):

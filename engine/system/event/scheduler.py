@@ -22,14 +22,13 @@ class CommandScheduler:
         self.event_bus = event_bus
         self._queue = []
 
-        self._unique_keys = set()
-        self._cancelled_keys = set()
+        self._pending_by_key = {}
 
         self._seq: Dict[float, int] = {}
 
     def schedule(self, time, command: Command):
         unique_key = command.unique_key()
-        if unique_key and unique_key in self._unique_keys:
+        if unique_key and unique_key in self._pending_by_key:
             return None
         
         seq = self._seq.get(time, 0)
@@ -39,8 +38,7 @@ class CommandScheduler:
         heapq.heappush(self._queue, record)
 
         if unique_key:
-            self._unique_keys.add(unique_key)
-            self._cancelled_keys.discard(unique_key)
+            self._pending_by_key[unique_key] = record
 
         return record
     
@@ -48,14 +46,16 @@ class CommandScheduler:
         if self.has_ready(now):
             record: CommandRecord = heapq.heappop(self._queue)
             unique_key = record.command.unique_key()
-            self._unique_keys.discard(unique_key)
-
-            if unique_key in self._cancelled_keys:
-                self._cancelled_keys.discard(unique_key)
-                return
+            if unique_key:
+                # A cancelled record can outlive its replacement in the heap.
+                if self._pending_by_key.get(unique_key) is not record:
+                    return
+                del self._pending_by_key[unique_key]
 
             event = record.command.execute(self.world)
-            event.time = record.time
+            # A calculated event time can differ from the command's queue time.
+            # Only record.time participates in ordering and readiness checks.
+            event.time = getattr(record.command, "_event_time", record.time)
             self.event_bus.queue(event)
 
     def has_ready(self, now):
@@ -67,6 +67,4 @@ class CommandScheduler:
             del self._seq[t]
     
     def cancel_unique_command(self, unique_key):
-        if unique_key in self._unique_keys:
-            self._cancelled_keys.add(unique_key)
-            self._unique_keys.discard(unique_key)
+        self._pending_by_key.pop(unique_key, None)

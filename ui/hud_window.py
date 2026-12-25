@@ -23,6 +23,7 @@ class HUDWindow(pyglet.window.Window):
         kwargs.setdefault("resizable", True)
         super().__init__(*args, **kwargs)
 
+        self._failure_label = None
         self._bridge = bridge
         self._logs = logs
         self._submit = submit
@@ -91,6 +92,10 @@ class HUDWindow(pyglet.window.Window):
 
     def on_draw(self):
         self.clear()
+        if self._failure_label is not None:
+            self._failure_label.position = self.width // 2, self.height // 2, 0
+            self._failure_label.draw()
+            return
         if self._perks:
             self._perks.batch.draw()
             return
@@ -113,6 +118,8 @@ class HUDWindow(pyglet.window.Window):
     def on_key_press(self, symbol, modifiers):
         if symbol == pyglet.window.key.ESCAPE:
             self.close()
+        elif self._failure_label is not None:
+            return
         elif self._perks:
             if self._perks.ready and symbol == pyglet.window.key.ENTER:
                 self._submit(StartDuelCommand(self._last_snapshot.player_id))
@@ -127,6 +134,8 @@ class HUDWindow(pyglet.window.Window):
             log.on_scroll(int(scroll_y))
 
     def on_mouse_press(self, x, y, button, modifiers):
+        if self._failure_label is not None:
+            return
         if self._perks:
             if button == pyglet.window.mouse.LEFT:
                 if self._perks.fight and (x, y) in self._perks.fight:
@@ -145,7 +154,7 @@ class HUDWindow(pyglet.window.Window):
         if log is not None and log.on_mouse_press(x, y, button, modifiers):
             return
 
-        if button != pyglet.window.mouse.RIGHT:
+        if button != pyglet.window.mouse.RIGHT or self.layout.overlay_at(x, y):
             return
 
         arena = self.layout.get_panel(Slot.CENTER)
@@ -173,6 +182,17 @@ class HUDWindow(pyglet.window.Window):
     # ------------------------------------------------------------------
 
     def _tick(self, dt: float):
+        try:
+            snapshot = self._bridge.latest_snapshot()
+        except Exception:
+            self._failure_label = pyglet.text.Label(
+                "Simulation stopped. Closing in 3 seconds.",
+                font_size=18, anchor_x="center", anchor_y="center",
+            )
+            pyglet.clock.unschedule(self._tick)
+            pyglet.clock.schedule_once(self._close_after_failure, 3)
+            return
+
         self._fps_acc += dt
         self._fps_frames += 1
         if self._fps_acc >= 0.5:
@@ -184,7 +204,6 @@ class HUDWindow(pyglet.window.Window):
         while not self._logs.empty():
             self.append_log_line(str(self._logs.get_nowait()))
 
-        snapshot = self._bridge.latest_snapshot()
         if snapshot is not None:
             self._last_snapshot = snapshot
             if snapshot.perks is None:
@@ -197,6 +216,14 @@ class HUDWindow(pyglet.window.Window):
                 self._result = ResultScreen(result_title(snapshot), self.width, self.height)
 
         self.layout.update(self._last_snapshot, dt)
+
+    def _close_after_failure(self, dt):
+        self.close()
+
+    def close(self):
+        pyglet.clock.unschedule(self._tick)
+        pyglet.clock.unschedule(self._close_after_failure)
+        super().close()
 
     def _toggle_stats_panel(self, unit_id: int) -> None:
         stats = self._get_stats_panel()

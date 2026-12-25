@@ -38,7 +38,7 @@ class Simulation:
             time.sleep(sleep_time)
 
     def run(self):
-        self._running = True
+        # The renderer may have requested shutdown before the thread started.
         while self._running:
             self.update()
 
