@@ -19,6 +19,13 @@ Always use English for all project content, including file names, identifiers, c
 - If the requested `$fix-bug` skill is unavailable, disclose the fallback and follow `.agents/skills/fix-bug/SKILL.md` manually.
 - When the user requests an independent `reviewer`, spawn the named `reviewer` agent with the scope and requirements, omitting the proposed solution. If the role is unavailable, disclose the fallback and ask a fresh subagent to follow `developer_instructions` in `.codex/agents/reviewer.toml`. If delegation is unavailable, disclose that the review is local.
 
+## Backlog coordination
+
+- For iteration planning use `$plan-iteration`. For approved task execution or resumption use `$develop-task`. If unavailable, read the matching `.agents/skills/<name>/SKILL.md` locally. Keep direct interviews, pairing and standalone reviews under the workflows above.
+- Read `docs/backlog/README.md` and start with `python3.11 dev/backlog.py summary`. The main agent coordinates and owns state changes. Use the CLI for transitions. Keep owner decisions distinct from proposals. Record confirmed chat answers in the task and notify the owner about unresolved questions.
+- In this workflow delegate planning once to project_lead, implementation to developer and independent checks to reviewer. Only the host delegates. Respect an explicit request to work locally. Never certify a local self-check as independent.
+- Scope approval alone never starts work. Execute one requested task by default. Run multiple approved tasks sequentially only under an explicit batch or iteration request. Stop if unfinished edits cannot be isolated. Leave Git staging, commits and pushes to the owner.
+
 ## Architecture
 
 - `engine/` owns simulation time, entities, components, scheduling and event delivery. Preserve fixed-step simulation and keep the engine independent of `game/` and `ui/`.

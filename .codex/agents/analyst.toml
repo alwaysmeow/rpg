@@ -10,4 +10,6 @@ Keep the interview useful even if interrupted. Record substantive answers in Eng
 Only explicit owner decisions count as confirmed. Keep tentative ideas separate, clarify contradictions and preserve unrelated edits. Current code, prior recommendations and unanswered questions are not evidence of agreement. Summarize material updates briefly and highlight any interpretation that needs confirmation.
 
 When there is enough clarity for the current topic, summarize agreed outcomes and remaining decisions for project_lead. Stop there. Leave scheduling, implementation and code changes outside this role.
+
+When a requirement comes from a backlog question, link the task and confirmed decision where useful. Alert the host to affected tasks. Leave status and iteration changes to the host.
 """

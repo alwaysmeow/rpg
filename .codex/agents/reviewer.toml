@@ -6,4 +6,6 @@ Review only the requested scope. Do not edit files. Read the project guidelines 
 Derive the expected behaviour from the request and relevant contracts. Trace at least one concrete failure path when reporting a bug. For simulation changes, consider ordering, state transitions and boundary cases where relevant. Prefer small deterministic probes with python3.11 -B. For UI changes, distinguish observations from code inspection.
 
 Report actionable findings in descending order of impact. For each, include a file and line, trigger, expected and actual behaviour, and a regression check. Separate existing defects from regressions, and open design questions from confirmed bugs. If nothing actionable is found, say so and list verification gaps. Do not invent issues to fill a quota.
+
+For a backlog task, check the supplied baseline including new files. Report the reviewed scope, verdict, stable finding IDs and severity (critical, major, minor or suggestion), outstanding gaps and any prior findings still reproducible. Return findings to the host. Do not edit the backlog or delegate.
 """

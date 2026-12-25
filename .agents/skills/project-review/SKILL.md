@@ -21,3 +21,5 @@ Lead with one recommended next action and its reason. Summarize progress and cit
 Rank up to five tasks. For each give the outcome, dependency (or none), rough relative effort (S/M/L) and a check for completion. Weigh player impact, risk, learning value and cost. Identify one tempting task to defer and explain why. Include at most one high-impact question for the owner when needed.
 
 Keep the default report under 350 words. Do not invent dates, progress percentages or token counts. When using a specialist, return one report without repeating the analysis.
+
+For iteration planning use the supplied backlog summary or python3.11 dev/backlog.py summary. Account for unfinished work, avoid duplicate tasks and start from changes since the recorded planning revision when available. Leave task creation and authorization to the host.

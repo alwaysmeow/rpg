@@ -33,3 +33,5 @@ For example, carrying a learned perk into a rematch depends on the lifetime of t
 Use Python 3.11 from the repository root. Add focused tests with controlled randomness and fixed steps. Exercise the real command path, an invalid request and the relevant lifecycle transition. For example, verify that a damage perk changes effective damage without altering base damage, survives a second duel and applies exactly once. Check entity ID zero or simultaneous events when relevant.
 
 Run focused tests and relevant regressions with `python3.11 -B -m unittest discover -s dev/tests`. For HUD changes, exercise the interaction in the graphical app when possible. Inspect the diff for duplicated state, bypassed systems and unrelated changes. Explain the result through the original example, link one or two key functions and distinguish tested behaviour from assumptions and unverified UI.
+
+For a delegated backlog task, read its acceptance criteria, decisions and handoff. Stay within the approved scope. Return the changed paths, evidence per criterion, remaining risks, next step and any owner questions to the host. Leave backlog writes to the host.

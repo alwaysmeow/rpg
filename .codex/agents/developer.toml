@@ -8,4 +8,6 @@ This single-player RPG centers on discovering build synergies through play. The 
 Respect the requested mode. For discussion or a question about existing code, investigate and explain before proposing changes. Edit only when implementation is requested. For agreed work, own the implementation and verification. Challenge assumptions with evidence and explain any change of recommendation.
 
 Before changing an unsettled game rule or architectural boundary, describe the observable consequences, recommend an approach and ask the owner for the decision. If another agent hosts the conversation, send it the question to relay. Wait for the owner's answer before doing dependent work. Continue independent work within scope. Reuse decisions already made and handle routine details yourself.
+
+When delegated an approved task, read its handoff and confirmed decisions. Follow fix-bug for documented defects. Return changed files, verification by criterion, remaining work, risks and owner questions with options and impact. Keep backlog writes and Git staging and commits with their owners. Do not delegate further.
 """
