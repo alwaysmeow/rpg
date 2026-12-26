@@ -1,13 +1,16 @@
 import json
 
-from game.core.snapshot import Snapshot
+from game.core.snapshot import Snapshot, SpellView
+from game.component.ability import Cooldown, Owner, Spell
+from game.system.ability import AbilitySystem
+from game.system.combat import CombatSystem
 from game.component.combat import Duel
 from game.component.navigation import Journey, Screen
 from game.system.navigation import NavigationSystem
 from game.component.perks import LearnedPerks
 from game.system.duel import DuelSystem
 from game.system.perks import PerkSystem
-from game.tag.tag import Player
+from game.tag.tag import Autocast, Player
 
 def is_json_serializable(value):
     try:
@@ -17,6 +20,21 @@ def is_json_serializable(value):
         return False
 
 class SnapshotBuilder:
+    @staticmethod
+    def _spells(world, player, encounter):
+        abilities = world.get_system(AbilitySystem)
+        # Component insertion order keeps existing hotkeys stable on purchase.
+        for ability_id, spell in world.components[Spell].items():
+            if world.get_component(ability_id, Owner).unit_id != player:
+                continue
+            cooldown = world.get_component(ability_id, Cooldown)
+            progress = 0 if cooldown.pending else cooldown.value
+            remaining = (1 - progress) / cooldown.effective_regen
+            yield SpellView(ability_id, spell.key, spell.description,
+                            abilities.can_cast(ability_id, encounter), remaining, progress,
+                            world.has_tag(ability_id, Autocast))
+
+    @staticmethod
     def build(world):
         snapshot = Snapshot(world.now())
 
@@ -60,9 +78,12 @@ class SnapshotBuilder:
         snapshot.entities = entities
 
         for player in world.query_by_tag(Player):
+            snapshot.player_id = player
+            snapshot.encounter = world.get_system(CombatSystem).active_encounter(player)
+            if snapshot.encounter is not None:
+                snapshot.spells = tuple(SnapshotBuilder._spells(world, player, snapshot.encounter))
             duel = world.get_component(player, Duel)
             if duel and world.has_component(player, LearnedPerks):
-                snapshot.player_id = player
                 snapshot.duel_time = world.now() - duel.started_at
                 if not world.get_system(DuelSystem).active(duel):
                     snapshot.perks = world.get_system(PerkSystem).snapshot(player)

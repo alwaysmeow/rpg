@@ -17,7 +17,7 @@ class OverlayTests(unittest.TestCase):
         arena.unit_at.side_effect = lambda x, y: 0 if x == 300 else 2
         layout.add_panel(Slot.CENTER, arena)
         window = SimpleNamespace(layout=layout, _map=None, _failure_label=None, _perks=None,
-                                 _result=None, _toggle_stats_panel=Mock())
+                                 _result=None, _action_bar=None, _toggle_stats_panel=Mock())
         for slot, x, unit in ((Slot.LEFT, 300, 0), (Slot.RIGHT, 800, 2)):
             with self.subTest(slot=slot):
                 panel = Mock()

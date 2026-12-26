@@ -2,7 +2,9 @@ import pyglet
 
 from game.component.navigation import Action, Screen
 from game.core.command import LearnPerkCommand, MoveCommand, NavigateCommand, StartDuelCommand
+from game.core.command import ManualCastCommand, ToggleAutocastCommand
 from ui.color import Color
+from ui.hud.action_bar import ActionBar
 from ui.hud.exploration import Exploration
 from ui.hud.perks import PerkScreen
 from ui.hud.world_map import WorldMap
@@ -32,6 +34,7 @@ class HUDWindow(pyglet.window.Window):
         self._logs = logs
         self._submit = submit
         self._map = None
+        self._action_bar = None
         self._battle_room = None
         self._result = None
         self._perks = None
@@ -129,6 +132,8 @@ class HUDWindow(pyglet.window.Window):
         log = self.layout.get_panel(Slot.LEFT)
         if log is not None:
             log.draw()
+        if self._action_bar:
+            self._action_bar.batch.draw()
         if self._result:
             self._result.batch.draw()
 
@@ -136,13 +141,29 @@ class HUDWindow(pyglet.window.Window):
         super().on_resize(w, h)
         self.layout.on_resize(w, h)
         if self._battle_room:
-            self._battle_room.x, self._battle_room.y = w / 2, h / 5
+            self._battle_room.x, self._battle_room.y = w / 2, h / (3 if self._action_bar else 5)
+        if self._action_bar:
+            self._action_bar.resize(w, h)
         if self._map:
             self._map.resize(w, h)
         if self._perks:
             self._perks.resize(w, h)
         if self._result:
             self._result.resize(w, h)
+
+    def _spell_input(self, index, toggle=False):
+        snapshot = self._last_snapshot
+        spell = snapshot.spells[index]
+        command = ToggleAutocastCommand if toggle else ManualCastCommand
+        self._submit(command(snapshot.player_id, spell.ability_id, snapshot.encounter))
+
+    def on_mouse_motion(self, x, y, dx, dy):
+        if self._action_bar:
+            self._action_bar.hover(self._action_bar.slot_at(x, y))
+
+    def on_mouse_leave(self, x, y):
+        if self._action_bar:
+            self._action_bar.hover(None)
 
     def on_key_press(self, symbol, modifiers):
         if symbol == pyglet.window.key.ESCAPE:
@@ -166,6 +187,8 @@ class HUDWindow(pyglet.window.Window):
                 self._navigate(Action.ENTER_CHAPEL)
         elif self._result and symbol in (pyglet.window.key.R, pyglet.window.key.ENTER):
             self._show_perks()
+        elif self._action_bar and 0 <= symbol - pyglet.window.key._1 < len(self._last_snapshot.spells):
+            self._spell_input(symbol - pyglet.window.key._1)
         elif symbol == pyglet.window.key.TAB:
             self.toggle_log_panel()
 
@@ -202,6 +225,11 @@ class HUDWindow(pyglet.window.Window):
                 elif point:
                     self._map.select(point == "chapel")
             return
+        if self._action_bar:
+            index = self._action_bar.slot_at(x, y)
+            if index is not None and button in (pyglet.window.mouse.LEFT, pyglet.window.mouse.RIGHT):
+                self._spell_input(index, toggle=button == pyglet.window.mouse.RIGHT)
+                return
         if self._result and button == pyglet.window.mouse.LEFT and self._result.restart_at(x, y):
             self._show_perks()
             return
@@ -261,14 +289,22 @@ class HUDWindow(pyglet.window.Window):
             self.append_log_line(str(self._logs.get_nowait()))
 
         if snapshot is not None:
+            previous = self._last_snapshot
             self._last_snapshot = snapshot
+            if not snapshot.spells:
+                self._action_bar = None
+            elif (not self._action_bar or previous.encounter != snapshot.encounter
+                  or len(previous.spells) != len(snapshot.spells)):
+                self._action_bar = ActionBar(snapshot.spells, self.width, self.height)
+            else:
+                self._action_bar.update(snapshot.spells)
             if snapshot.navigation and snapshot.navigation.screen is Screen.COMBAT:
                 if self._battle_room is None:
                     pyglet.gl.glClearColor(*(c / 255 for c in NIGHT), 1.0)
                     self._battle_room = pyglet.text.Label(
                         snapshot.navigation.room.name, font_name=("Georgia", "Times New Roman"),
                         font_size=22, color=(*PAPER, 255), anchor_x="center", anchor_y="center",
-                        x=self.width / 2, y=self.height / 5,
+                        x=self.width / 2, y=self.height / (3 if self._action_bar else 5),
                     )
             elif self._battle_room is not None:
                 self._battle_room = None

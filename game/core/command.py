@@ -34,25 +34,69 @@ class DelayedAttackCommand(AttackCommand):
         return super().execute(world)
 
 
+@dataclass
+class SwitchTargetCommand(Command[TargetChangedEvent]):
+    priority = 5
+    unit_id: int
+    target_id: int
+    encounter: tuple[int, int]
+
+    def execute(self, world):
+        from game.system.combat import CombatSystem
+        return world.get_system(CombatSystem).switch_target(
+            self.unit_id, self.target_id, self.encounter
+        )
+
+
+@dataclass
+class ManualCastCommand(Command[CastEvent]):
+    priority = 5
+    unit_id: int
+    ability_id: int
+    encounter: tuple[int, int]
+
+    def execute(self, world):
+        from game.system.ability import AbilitySystem
+        return world.get_system(AbilitySystem).manual_cast(
+            self.unit_id, self.ability_id, self.encounter
+        )
+
+
+@dataclass
+class ToggleAutocastCommand(Command[AutocastChangedEvent]):
+    priority = 5
+    unit_id: int
+    ability_id: int
+    encounter: tuple[int, int]
+
+    def execute(self, world):
+        from game.system.ability import AbilitySystem
+        return world.get_system(AbilitySystem).toggle_autocast(
+            self.unit_id, self.ability_id, self.encounter
+        )
+
+
+@dataclass
 class CastCommand(Command[CastEvent]):
     priority = 5
+    ability_id: int
+    encounter: tuple[int, int] | None = None
 
-    def __init__(self, ability_id: int):
-        self.ability_id = ability_id
-
-    def execute(self, world) -> CastEvent:
+    def execute(self, world):
         from game.system.ability import AbilitySystem
-        return world.get_system(AbilitySystem).cast(self.ability_id)
+        return world.get_system(AbilitySystem).autocast(self.ability_id, self.encounter)
 
+
+@dataclass
 class CastEndCommand(Command[CastEndEvent]):
     priority = 5
+    ability_id: int
+    encounter: tuple[int, int]
 
-    def __init__(self, ability_id: int):
-        self.ability_id = ability_id
-
-    def execute(self, world) -> CastEndEvent:
+    def execute(self, world):
         from game.system.ability import AbilitySystem
-        return world.get_system(AbilitySystem).cast_end(self.ability_id)
+        return world.get_system(AbilitySystem).cast_end(self.ability_id, self.encounter)
+
 
 class CombatStartCommand(Command[CombatStartEvent]):
     priority = 0

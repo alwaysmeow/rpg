@@ -1,6 +1,7 @@
 from engine.system.system import System
 
-from game.tag.tag import Combat, Dead, Autocast
+from engine.core.event import NoneEvent
+from game.tag.tag import Attack, Combat, Dead, Autocast, Player
 
 from game.component.target import Target
 from game.component.ability import Owner
@@ -8,7 +9,7 @@ from game.component.combat import CombatParticipation, CombatState
 from game.component.effect import Effects
 
 from game.core.command import *
-from game.core.event import DeathEvent
+from game.core.event import DeathEvent, TargetChangedEvent
 
 class CombatSystem(System):
     def __init__(self, world):
@@ -34,7 +35,8 @@ class CombatSystem(System):
         return combat_id
     
     def restart_combat(self, combat_id):
-        self.world.add_component(combat_id, CombatState())
+        previous = self.world.get_component(combat_id, CombatState)
+        self.world.add_component(combat_id, CombatState(previous.revision + 1))
         self._update_all_targets(combat_id)
         return self.combat_start(combat_id)
 
@@ -69,7 +71,33 @@ class CombatSystem(System):
                     include_filters={"unit_id": [unit_id]},
                 )
                 for ability_id in abilities:
-                    self.world.remove_tag(ability_id, Autocast)
+                    if self.world.has_tag(ability_id, Attack):
+                        self.world.remove_tag(ability_id, Autocast)
+
+    def active_encounter(self, unit_id):
+        """A rematch reuses the combat entity but replaces its state."""
+        member = self.world.get_component(unit_id, CombatParticipation)
+        if member and not self.world.has_tag(unit_id, Dead):
+            state = self.world.get_component(member.combat_id, CombatState)
+            if state and state.active:
+                return member.combat_id, state.revision
+        return None
+
+    def valid_enemy(self, unit_id, target_id):
+        member = self.world.get_component(unit_id, CombatParticipation)
+        enemy = self.world.get_component(target_id, CombatParticipation)
+        return (member is not None and enemy is not None
+                and member.combat_id == enemy.combat_id
+                and member.team_index != enemy.team_index
+                and not self.world.has_tag(target_id, Dead))
+
+    def switch_target(self, unit_id, target_id, encounter):
+        if (not self.world.has_tag(unit_id, Player)
+                or encounter is None or self.active_encounter(unit_id) != encounter
+                or not self.valid_enemy(unit_id, target_id)):
+            return NoneEvent()
+        self.world.add_component(unit_id, Target(target_id))
+        return TargetChangedEvent(unit_id, target_id)
 
     def _find_new_target(self, enemies):
         for enemy_id in enemies:

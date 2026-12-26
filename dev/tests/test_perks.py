@@ -52,7 +52,7 @@ class PerkTests(unittest.TestCase):
         self.learn("bloodlust")
         self.assertEqual(available(), set())
         self.souls.amount = 10
-        self.assertEqual(available(), {"quick", "heavy"})
+        self.assertEqual(available(), {"quick", "heavy", "fireball", "heal"})
         before = self.system.snapshot(self.hero)
         self.souls.amount = 9
         self.learn("quick")

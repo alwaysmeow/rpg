@@ -33,6 +33,7 @@ class PerkDefinition:
     start: bool = False
     requires_any: tuple[str, ...] = ()
     excludes: tuple[str, ...] = ()
+    ability: str | None = None
 
 
 @dataclass(frozen=True)
@@ -60,6 +61,8 @@ class PerkSystem(System):
             links = set(perk.requires_any) | set(perk.excludes)
             if key in links or links - self.perks.keys() or perk.cost < 0:
                 raise ValueError(f"Invalid perk: {key}")
+            if perk.ability not in (None, "fireball", "heal"):
+                raise ValueError(f"Unknown ability for perk: {key}")
             if perk.start and (perk.cost or perk.requires_any):
                 raise ValueError(f"Invalid starting perk: {key}")
             for other in perk.excludes:
@@ -114,7 +117,12 @@ class PerkSystem(System):
 
         definition = self.perks[key]
         perk_id = self.world.create_entity()
-        self.world.add_component(perk_id, Perk(key))
+        ability_id = None
+        if definition.ability == "fireball":
+            ability_id = self.world.god.create_fireball(unit_id)
+        elif definition.ability == "heal":
+            ability_id = self.world.god.create_heal(unit_id)
+        self.world.add_component(perk_id, Perk(key, ability_id))
         self.world.add_component(perk_id, Owner(unit_id))
         learned.by_key[key] = perk_id
         souls.amount -= definition.cost
@@ -128,6 +136,9 @@ class PerkSystem(System):
         retired = set(learned.values())
         changed = set()
         for perk_id in learned.values():
+            ability_id = self.world.get_component(perk_id, Perk).ability_id
+            if ability_id is not None:
+                retired.add(ability_id)
             source = self.world.get_component(perk_id, SourceModifiers)
             if source:
                 for stat, modifiers in source.map.items():

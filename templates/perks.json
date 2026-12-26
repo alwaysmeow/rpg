@@ -18,5 +18,15 @@
     "name": "Heavy blows", "description": "+50% attack damage",
     "cost": 10, "requires_any": ["bloodlust", "vampirism"],
     "effects": {"attack_damage": 0.5}
+  },
+  "fireball": {
+    "name": "Fireball", "description": "30 magic damage / 4s",
+    "cost": 10, "requires_any": ["bloodlust", "vampirism"],
+    "ability": "fireball", "effects": {}
+  },
+  "heal": {
+    "name": "Heal", "description": "Heal 20 HP / 6s",
+    "cost": 10, "requires_any": ["bloodlust", "vampirism"],
+    "ability": "heal", "effects": {}
   }
 }

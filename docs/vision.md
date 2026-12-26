@@ -17,7 +17,7 @@ After victory, return through the entrance, spend 10 souls on an upgrade and vis
 - **BR-001** Players can explore a wide range of mechanics and discover how they interact. Finding synergies and designing a character build around them is the main source of enjoyment.
 - **BR-031** Learning from mistakes is central to that enjoyment. Players commit resources to a build, see how it performs in play and use what they learn to guide later choices.
 - **BR-002** Building a character repeatedly asks players to weigh competing benefits. A player should be able to explain both what a choice adds to their build and what they give up to take it.
-- **BR-003** Combat runs largely automatically, while players retain control over target selection and ability use throughout the fight. For example, a player can switch targets mid-fight and choose when to use an ability.
+- **BR-003** Combat runs largely automatically, while players retain control over target selection and ability use throughout the fight. For example, a player can switch targets mid-fight and choose when to use an ability. See [active abilities and autocast](requirements/combat.md).
 - **BR-060** Players can build for different degrees of involvement in combat. A fully autonomous build can win fights without player input. With a more tactical build, choosing which ability to use and when can turn a loss into a win. Combat should place little emphasis on reaction speed.
 - **BR-061** Players can pause combat at any time, inspect the situation and issue commands. Combat time stays frozen until play resumes. Players can speed up routine fights and return to normal speed. Slow motion is unavailable.
 - **BR-062** Combat distinguishes melee and ranged fighting. An archer can specialize in keeping enemies at a distance or build for greater effectiveness at point-blank range.
@@ -39,6 +39,7 @@ After victory, return through the entrance, spend 10 souls on an upgrade and vis
 - **BR-077** A poor build can make restarting easier than recovery, but it must never force a restart. Even a struggling character must retain access to repeatable fights they can win to earn enough resources to revise their build (BR-041).
 
 - **BR-078** Players can study the exact mathematics of gameplay, including formulas, coefficients, probabilities and the effects of perks on calculations. Detailed statistics and a combat log let players trace observed results back to those rules.
+- **BR-087** Players can assess their build in a single fight (BR-031) by inspecting their damage per second (DPS), outgoing and incoming damage broken down by damage type and source, and the amount of damage they avoided broken down by type. For example, players can identify which source dealt the most damage to them and which damage type accounted for most of their own damage.
 
 ## Setting and atmosphere
 

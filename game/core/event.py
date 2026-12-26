@@ -8,6 +8,19 @@ from game.core.damage_type import DamageType
 from game.core.statref import StatRef
 
 @dataclass
+class TargetChangedEvent(BaseEvent):
+    unit_id: int
+    target_id: int
+
+
+@dataclass
+class AutocastChangedEvent(BaseEvent):
+    unit_id: int
+    ability_id: int
+    enabled: bool
+
+
+@dataclass
 class AttackEvent(BaseEvent):
     attacker_id: int
     target_id: int
@@ -16,7 +29,7 @@ class AttackEvent(BaseEvent):
 @dataclass
 class AbilityEvent(BaseEvent):
     caster_id: int
-    target_id: int
+    target_id: int | None
     ability_id: int
 
 class CastEvent(AbilityEvent): pass

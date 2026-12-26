@@ -21,6 +21,8 @@ For example, carrying a learned perk into a rematch depends on the lifetime of t
 
 ## Keep one gameplay path
 
+- Follow the [architecture rules](../../../AGENTS.md#architecture). Before adding a behaviour, check whether configuring or combining existing behaviours covers the mechanic.
+
 - Keep `app.py` focused on wiring and application lifecycle. Use `dev/` to assemble scenarios. Put reusable mechanics, reward handling and purchase validation in `game/`. A headless caller must be able to exercise the same rules as the HUD.
 - Keep `engine/` independent of game and UI imports. Preserve fixed steps. Trace command priority, event delivery, cancellation and pending work across transitions when relevant.
 - Attach runtime state to the owning entities and register systems with the world. Check the actual attachment and dispatch paths. A class in a component directory alone gives the world no ownership.

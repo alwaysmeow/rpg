@@ -16,5 +16,10 @@ class ResourceCost:
     cost: Dict[type, int]
 
 class Cooldown(Meter): 
-    # value = 1 - ability is ready
-    pass
+    # A cast reserves the ability until CooldownSetCommand runs.
+    pending = False
+
+@dataclass(frozen=True)
+class Spell:
+    key: str
+    description: str

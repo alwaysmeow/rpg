@@ -50,9 +50,22 @@ class PerkNode:
     learned: bool
 
 
+@dataclass(frozen=True)
+class SpellView:
+    ability_id: int
+    key: str
+    description: str
+    available: bool
+    remaining: float
+    progress: float
+    autocast: bool
+
+
 @dataclass
 class Snapshot(BaseSnapshot):
     player_id: int | None = None
     perks: tuple[int, tuple[PerkNode, ...]] | None = None
     duel_time: float | None = None
     navigation: NavigationView | None = None
+    encounter: tuple[int, int] | None = None
+    spells: tuple[SpellView, ...] = ()

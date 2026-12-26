@@ -39,6 +39,7 @@ Always use English for all project content, including file names, identifiers, c
 
 - `engine/` owns simulation time, entities, components, scheduling and event delivery. Preserve fixed-step simulation and keep the engine independent of `game/` and `ui/`.
 - `game/` owns RPG rules. Use components for state, systems for mechanics and behaviours for composing abilities and effects. Keep simulation runnable without a graphical window.
+- Design each behaviour around one reusable mechanic. Name it for the operation and parameterize what varies across abilities and effects. Compose and configure behaviours where the ability or effect is defined. For example, Fireball uses `InstantDamageBehaviour(amount=30, damage_type=DamageType.Magic)`. Other spells can reuse the same behaviour with different values.
 - Use commands to request scheduled actions and events to report what happened. Check execution order and cancellation semantics before changing the scheduler.
 - `ui/` owns Pyglet rendering and input. Read simulation state through snapshots and the bridge. Keep gameplay decisions and direct world mutations out of the renderer.
 - `config/` holds runtime settings, `templates/` holds entity data and `dev/` contains development scenarios.

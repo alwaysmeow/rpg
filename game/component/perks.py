@@ -9,3 +9,4 @@ class LearnedPerks:
 @dataclass(frozen=True)
 class Perk:
     key: str
+    ability_id: int | None = None

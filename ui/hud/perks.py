@@ -28,11 +28,14 @@ class PerkScreen:
         width, height = width / scale, height / scale
         cx = width / 2
 
-        def label(text, x, y, size, color):
-            self.items.append(pyglet.text.Label(
+        def label(text, x, y, size, color, max_width=None):
+            item = pyglet.text.Label(
                 text, font_name=FONT_NAME, font_size=size * scale, color=(*color, 255),
                 x=x * scale, y=y * scale, anchor_x="center", anchor_y="center",
-                batch=self.batch, group=groups[3]))
+                batch=self.batch, group=groups[3])
+            if max_width and item.content_width > max_width * scale:
+                item.font_size *= max_width * scale / item.content_width
+            self.items.append(item)
 
         def box(x, y, w, h, color, order):
             shape = pyglet.shapes.RoundedRectangle(
@@ -60,23 +63,24 @@ class PerkScreen:
             spacing = min(390, width / len(nodes))
             y = height - 100 - (row + 0.5) * (height - 210) / rows
             for i, node in enumerate(nodes):
-                positions[node.key] = cx + spacing * (i - (len(nodes) - 1) / 2), y
+                x = cx + spacing * (i - (len(nodes) - 1) / 2)
+                positions[node.key] = x, y, min(306, spacing - 12)
 
         for node in self.nodes:
-            x, y = positions[node.key]
+            x, y, card_width = positions[node.key]
             for parent in node.parents:
                 active = any(n.key == parent and n.learned for n in self.nodes)
-                px, py = positions[parent]
+                px, py, _ = positions[parent]
                 self.items.append(pyglet.shapes.Line(
                     px * scale, py * scale, x * scale, y * scale, thickness=2 * scale,
                     color=JADE if active and (node.available or node.learned) else (62, 63, 84),
                     batch=self.batch, group=groups[0]))
             accent = JADE if node.learned else GOLD if node.available else MUTED
-            card = box(x, y, 306, 110, accent, 1)
-            box(x, y, 302, 106, (33, 33, 49), 2)
-            label(node.name, x, y + 29, 15, accent)
-            label(node.description, x, y, 11, (224, 222, 231))
-            label(node.status, x, y - 30, 11, accent)
+            card = box(x, y, card_width, 110, accent, 1)
+            box(x, y, card_width - 4, 106, (33, 33, 49), 2)
+            label(node.name, x, y + 29, 15, accent, card_width - 14)
+            label(node.description, x, y, 11, (224, 222, 231), card_width - 14)
+            label(node.status, x, y - 30, 11, accent, card_width - 14)
             if node.available:
                 self.buttons[node.key] = card
 
@@ -86,7 +90,9 @@ class PerkScreen:
         elif self.ready:
             self.fight = box(cx, 75, 246, 40, GOLD, 1)
             label("Fight  [Enter]", cx, 75, 14, INK)
-        hint = "Click to learn permanently. Choose one perk per row."
+        hint = "Choose one starter. Both spells can be learned."
+        if self.ready:
+            hint = "Choose one attack upgrade. Both spells can be learned."
         if self.ready and not self.buttons:
             hint = "Fight to earn souls."
         if all(n.learned or n.status == "Excluded" for n in self.nodes):

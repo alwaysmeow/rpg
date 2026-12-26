@@ -4,7 +4,8 @@ class CombatParticipation:
         self.team_index = team_index
 
 class CombatState:
-    def __init__(self):
+    def __init__(self, revision=0):
+        self.revision = revision
         self.active = True
         self.winner = None
         self.pending_attacks = set()
