@@ -20,4 +20,4 @@ For a dry run or reproduction-only request, run probes in memory with `python3.1
 3. Run the focused test, relevant existing tests and the original scenario. Include a control case that should remain unchanged. Review the diff for unintended changes.
 4. Update the issue and index only after verifying the acceptance criteria. Leave unresolved parts open. Report the cause, key implementation choice, checks run and any gaps.
 
-For a delegated backlog task, defer the issue and index update in step 4 to the host after independent review. Return reproduction evidence, changed paths, verification against each criterion, gaps and unresolved owner decisions. Leave backlog writes to the host.
+For a delegated backlog task, defer the issue and index update in step 4 to the host after independent review. Summarize the failing and passing observations without bulk logs. Return reproduction evidence, changed paths, verification against each criterion, gaps and unresolved owner decisions. Leave backlog writes to the host.

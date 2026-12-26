@@ -26,6 +26,15 @@ Always use English for all project content, including file names, identifiers, c
 - In this workflow delegate planning once to project_lead, implementation to developer and independent checks to reviewer. Only the host delegates. Respect an explicit request to work locally. Never certify a local self-check as independent.
 - Scope approval alone never starts work. Execute one requested task by default. Run multiple approved tasks sequentially only under an explicit batch or iteration request. Stop if unfinished edits cannot be isolated. Leave Git staging, commits and pushes to the owner.
 
+## Context and tool output
+
+- Prefer one coordinator chat per iteration. At completion or a long pause, leave a concise outcome or handoff in the backlog so a fresh chat can recover. If the owner continues in the same chat, follow the current request using the latest records. Never require a chat switch or infer permission to resume.
+- Start each delegated specialist, including fallback agents, with `fork_turns="none"` when available. Supply a self-contained assignment with relevant decisions, constraints and precise file or section references. Keep direct interviews and pairing in the current chat.
+- Reuse the developer and independent reviewer in their respective roles for related tasks and corrections within an iteration. Use a fresh reviewer for the affected work if the previous reviewer missed a confirmed defect in that logic or a revised requirement or core contract invalidates their assumptions.
+- Start fresh at a new iteration, after a long pause with substantial history, or when moving to unrelated work with a large context. If context size is visible, use 60–80k tokens as a reminder to reassess at a safe boundary. Finish or hand off active work before replacing an agent.
+- Locate symbols with `rg` and read relevant sections and callers first. Reuse unchanged information within a session. Recheck mutable state on recovery. Start diff inspection with changed paths and stats, including a separate check for untracked files. Expand to the actual changes and surrounding code needed for verification.
+- Group independent reads when practical. Prefer quiet test output and aggregate counts or selected events for repeated scenarios. Preserve exit status, warnings, failures and relevant tracebacks. Expand output whenever needed to diagnose a failure or substantiate a result.
+
 ## Architecture
 
 - `engine/` owns simulation time, entities, components, scheduling and event delivery. Preserve fixed-step simulation and keep the engine independent of `game/` and `ui/`.
