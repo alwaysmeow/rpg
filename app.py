@@ -1,4 +1,4 @@
-from dev.test_scripts import test_script
+from dev.test_scripts import expedition
 from engine.app import Application
 from game.world import GameWorld
 from ui.hud_renderer import HUDRenderer
@@ -11,4 +11,4 @@ class GameApp(Application):
         self.renderer.bridge = self.bridge
         self.renderer.submit = self.world.inputs.put
         self.world.logger = Logger(self.world, sink=self.renderer.get_sink())
-        test_script(self.world, prepare=True)
+        expedition(self.world)

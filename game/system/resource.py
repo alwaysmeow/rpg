@@ -1,5 +1,6 @@
 from engine.system.system import System
 
+from game.component.navigation import Journey
 from game.component.souls import Souls, SoulReward
 from game.component.stats import Health, Mana, Stamina
 from game.core.event import DeathEvent, UseResourceEvent, ResourceRestoreEvent
@@ -53,8 +54,15 @@ class ResourceSystem(System):
         meter.value += meter.effective_regen * delta
 
     def _reward_kill(self, event):
-        reward = self.world.get_component(event.victim_id, SoulReward)
-        souls = self.world.get_component(event.killer_id, Souls)
-        if reward and souls and not reward.claimed and event.killer_id != event.victim_id:
+        # Expedition rewards wait for the outcome of simultaneous lethal hits.
+        if not self.world.has_component(event.killer_id, Journey):
+            self.grant_kill_reward(event.killer_id, event.victim_id)
+
+    def grant_kill_reward(self, killer, victim):
+        reward = self.world.get_component(victim, SoulReward)
+        souls = self.world.get_component(killer, Souls)
+        if reward and souls and not reward.claimed and killer != victim:
             reward.claimed = True
             souls.amount += reward.amount
+            return reward.amount
+        return 0

@@ -8,7 +8,9 @@ The current experiment targets PC. Specific desktop operating systems and any fu
 
 ## Prototype evidence
 
-The current prototype supports automated duels, a result screen and a rematch. See [the demo setup](../dev/test_scripts.py) and [duel result tests](../dev/tests/test_duel_result.py). These features are starting points for discussion.
+Run `python3.11 main.py` to try the [first expedition](../dev/test_scripts.py). Open the perk tree with P, choose a starting perk, then press Esc to return to the world map. Select the Ruined Chapel and press Enter. Click a passage or press its number to travel. The altar encounter starts automatically.
+
+After victory, return through the entrance, spend 10 souls on an upgrade and visit the chapel again. The [repeat expedition tests](../dev/tests/test_repeat_expedition.py) exercise both upgrades. For this prototype, defeat resets the build and unspent souls. A draw preserves them. Progress lasts for the current session.
 
 ## Confirmed player outcomes
 

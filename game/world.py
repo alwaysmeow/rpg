@@ -2,6 +2,7 @@ from queue import SimpleQueue
 
 from engine.system.event.event import EventSystem
 from game.system.duel import DuelSystem
+from game.system.navigation import NavigationSystem
 from game.system.perks import PerkSystem
 from engine.world import World
 
@@ -34,6 +35,7 @@ class GameWorld(World):
         self.inputs = SimpleQueue()
         self.registry_system(PerkSystem(self))
         self.registry_system(DuelSystem(self))
+        self.registry_system(NavigationSystem(self))
 
         self.unit_builder = UnitBuilder(self)
 
@@ -46,7 +48,7 @@ class GameWorld(World):
         while not self.inputs.empty():
             self.schedule(self.inputs.get_nowait())
 
-        # While choosing perks, process requests without advancing combat time.
+        # Outside encounters, process requests without advancing combat time.
         if self.get_system(DuelSystem).awaiting_input():
             self.get_system(EventSystem).process(self.now())
             return

@@ -47,6 +47,9 @@ class CombatSystem(System):
         state = self.world.get_component(combat_id, CombatState)
         state.active = False
         state.winner = self._get_winner(teams)
+        for key in state.pending_attacks:
+            self.cancel_unique_command(key)
+        state.pending_attacks.clear()
         self._stop_all_autoattacks(teams)
         self._unset_all_targets(combat_id)
         self._remove_all_effects(combat_id)

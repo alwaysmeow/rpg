@@ -2,6 +2,7 @@ from engine.core.event import NoneEvent
 from engine.system.system import System
 from game.component.ability import Cooldown, Owner
 from game.component.combat import CombatState, Duel
+from game.component.navigation import Journey, Screen
 from game.component.perks import LearnedPerks
 from game.component.souls import SoulReward
 from game.component.stats import Health
@@ -22,6 +23,10 @@ class DuelSystem(System):
         ).active
 
     def start(self, hero):
+        # A standalone duel request cannot bypass expedition navigation.
+        journey = self.world.get_component(hero, Journey)
+        if journey and journey.screen is not Screen.COMBAT:
+            return NoneEvent()
         duel = self.world.get_component(hero, Duel)
         learned = self.world.get_component(hero, LearnedPerks)
         if not duel or self.active(duel) or not learned or not learned.by_key:

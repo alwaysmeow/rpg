@@ -2,6 +2,8 @@ import json
 
 from game.core.snapshot import Snapshot
 from game.component.combat import Duel
+from game.component.navigation import Journey, Screen
+from game.system.navigation import NavigationSystem
 from game.component.perks import LearnedPerks
 from game.system.duel import DuelSystem
 from game.system.perks import PerkSystem
@@ -17,6 +19,15 @@ def is_json_serializable(value):
 class SnapshotBuilder:
     def build(world):
         snapshot = Snapshot(world.now())
+
+        # Outside combat the map and tree only need the player's compact view.
+        for hero, journey in world.components[Journey].items():
+            snapshot.player_id = hero
+            snapshot.navigation = world.get_system(NavigationSystem).snapshot(hero, journey)
+            if journey.screen is Screen.PERKS:
+                snapshot.perks = world.get_system(PerkSystem).snapshot(hero)
+            if journey.screen is not Screen.COMBAT:
+                return snapshot
 
         entities = {}
 

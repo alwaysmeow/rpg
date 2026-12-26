@@ -1,4 +1,5 @@
 from game.component.combat import Duel
+from game.component.navigation import Journey
 from game.component.perks import LearnedPerks
 from game.component.souls import Souls, SoulReward
 from game.system.combat import CombatSystem
@@ -20,3 +21,9 @@ def test_script(world, *, prepare=False):
     else:
         world.get_system(CombatSystem).create_combat([[flaneur], [meowmeow]])
     return meowmeow
+
+
+def expedition(world):
+    hero = test_script(world, prepare=True)
+    world.add_component(hero, Journey())
+    return hero

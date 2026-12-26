@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from engine.core.event import BaseEvent
 
+from game.component.navigation import Screen
 from game.core.damage_type import DamageType
 from game.core.statref import StatRef
 
@@ -82,3 +83,9 @@ class PerkLearnedEvent(BaseEvent):
     unit_id: int
     perk_id: int
     key: str
+
+
+@dataclass
+class NavigationEvent(BaseEvent):
+    unit_id: int
+    screen: Screen

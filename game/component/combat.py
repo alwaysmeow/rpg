@@ -7,6 +7,7 @@ class CombatState:
     def __init__(self):
         self.active = True
         self.winner = None
+        self.pending_attacks = set()
 
 class Duel:
     def __init__(self, opponent_id):

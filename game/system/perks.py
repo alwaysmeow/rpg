@@ -12,6 +12,7 @@ from game.component.ability import Owner
 from game.component.behaviour import CompositeBehaviour
 from game.component.combat import CombatParticipation, CombatState
 from game.component.modifier import SourceModifiers, TargetModifiers
+from game.component.navigation import Journey, Screen
 from game.component.perks import LearnedPerks, Perk
 from game.component.souls import Souls
 from game.core.snapshot import PerkNode
@@ -98,6 +99,9 @@ class PerkSystem(System):
         return result
 
     def learn(self, unit_id, key):
+        journey = self.world.get_component(unit_id, Journey)
+        if journey and journey.screen is not Screen.PERKS:
+            return NoneEvent()
         learned = self.world.get_component(unit_id, LearnedPerks)
         souls = self.world.get_component(unit_id, Souls)
         member = self.world.get_component(unit_id, CombatParticipation)
@@ -116,6 +120,31 @@ class PerkSystem(System):
         souls.amount -= definition.cost
         self._grant_effects(unit_id, perk_id, definition.effects)
         return PerkLearnedEvent(unit_id, perk_id, key)
+
+    def clear_build(self, unit_id):
+        """Remove only entities and stat bonuses owned by the player's perks."""
+        learned = self.world.get_component(unit_id, LearnedPerks).by_key
+        target = self.world.get_component(unit_id, TargetModifiers)
+        retired = set(learned.values())
+        changed = set()
+        for perk_id in learned.values():
+            source = self.world.get_component(perk_id, SourceModifiers)
+            if source:
+                for stat, modifiers in source.map.items():
+                    for modifier in modifiers:
+                        target.map[stat].remove(modifier)
+                        retired.add(modifier)
+                    changed.add(StatRef(stat, "effective_value"))
+        learned.clear()
+        self._availability.pop(unit_id, None)
+        for components in self.world.components.values():
+            for entity in retired:
+                components.pop(entity, None)
+        for entities in self.world.tags.values():
+            entities.difference_update(retired)
+        self.world.entities.difference_update(retired)
+        if changed:
+            self.schedule(StatsUpdateCommand(unit_id, changed))
 
     def _grant_effects(self, unit_id, perk_id, effects):
         behaviours = []

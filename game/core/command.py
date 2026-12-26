@@ -3,6 +3,7 @@ from typing import Set, List
 
 from engine.core.command import Command
 
+from game.component.navigation import Action
 from game.core.event import *
 
 # execute(self, world) methods of commands should use local import for preventing circular dependencies
@@ -16,6 +17,22 @@ class AttackCommand(Command[AttackEvent]):
     def execute(self, world) -> AttackEvent:
         from game.system.ability import AbilitySystem
         return world.get_system(AbilitySystem).attack(self.ability_id)
+
+class DelayedAttackCommand(AttackCommand):
+    """Distinguish overlapping casts, even by the same ability."""
+
+    def __init__(self, ability_id, combat_id):
+        super().__init__(ability_id)
+        self.combat_id = combat_id
+
+    def unique_key(self):
+        return self
+
+    def execute(self, world):
+        from game.component.combat import CombatState
+        world.get_component(self.combat_id, CombatState).pending_attacks.discard(self)
+        return super().execute(world)
+
 
 class CastCommand(Command[CastEvent]):
     priority = 5
@@ -198,3 +215,24 @@ class StartDuelCommand(Command[CombatStartEvent]):
     def execute(self, world):
         from game.system.duel import DuelSystem
         return world.get_system(DuelSystem).start(self.unit_id)
+
+
+@dataclass
+class NavigateCommand(Command[NavigationEvent]):
+    unit_id: int
+    action: Action
+
+    def execute(self, world):
+        from game.system.navigation import NavigationSystem
+        return world.get_system(NavigationSystem).navigate(self.unit_id, self.action)
+
+
+@dataclass
+class MoveCommand(Command[NavigationEvent]):
+    unit_id: int
+    revision: int
+    exit_index: int
+
+    def execute(self, world):
+        from game.system.navigation import NavigationSystem
+        return world.get_system(NavigationSystem).move(self.unit_id, self.revision, self.exit_index)

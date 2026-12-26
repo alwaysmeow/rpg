@@ -1,8 +1,12 @@
 import pyglet
 
-from game.core.command import LearnPerkCommand, StartDuelCommand
+from game.component.navigation import Action, Screen
+from game.core.command import LearnPerkCommand, MoveCommand, NavigateCommand, StartDuelCommand
 from ui.color import Color
+from ui.hud.exploration import Exploration
 from ui.hud.perks import PerkScreen
+from ui.hud.world_map import WorldMap
+from ui.hud.travel_frame import NIGHT, PAPER
 from ui.hud.result import ResultScreen, result_title
 from ui.layout import Layout, Slot
 from ui.panels.arena_panel import ArenaPanel
@@ -27,6 +31,8 @@ class HUDWindow(pyglet.window.Window):
         self._bridge = bridge
         self._logs = logs
         self._submit = submit
+        self._map = None
+        self._battle_room = None
         self._result = None
         self._perks = None
         self._perk_data = None
@@ -88,7 +94,21 @@ class HUDWindow(pyglet.window.Window):
 
     def _show_perks(self):
         self._perk_data = self._last_snapshot.perks
-        self._perks = PerkScreen(self._perk_data, self.width, self.height)
+        self._perks = PerkScreen(
+            self._perk_data, self.width, self.height,
+            return_to_map=self._last_snapshot.navigation is not None,
+        )
+
+    def _navigate(self, action):
+        snapshot = self._last_snapshot
+        if action in snapshot.navigation.actions:
+            self._submit(NavigateCommand(snapshot.player_id, action))
+
+    def _take_exit(self, choice):
+        if choice is Action.LEAVE_CHAPEL:
+            self._navigate(choice)
+        elif choice is not None:
+            self._submit(MoveCommand(self._last_snapshot.player_id, self._map.view.room.revision, choice))
 
     def on_draw(self):
         self.clear()
@@ -99,6 +119,11 @@ class HUDWindow(pyglet.window.Window):
         if self._perks:
             self._perks.batch.draw()
             return
+        if self._map:
+            self._map.batch.draw()
+            return
+        if self._battle_room:
+            self._battle_room.draw()
         self._batch.draw()
         # LogPanel использует отдельный батч (перестраивается по dirty-флагу)
         log = self.layout.get_panel(Slot.LEFT)
@@ -110,6 +135,10 @@ class HUDWindow(pyglet.window.Window):
     def on_resize(self, w, h):
         super().on_resize(w, h)
         self.layout.on_resize(w, h)
+        if self._battle_room:
+            self._battle_room.x, self._battle_room.y = w / 2, h / 5
+        if self._map:
+            self._map.resize(w, h)
         if self._perks:
             self._perks.resize(w, h)
         if self._result:
@@ -117,12 +146,24 @@ class HUDWindow(pyglet.window.Window):
 
     def on_key_press(self, symbol, modifiers):
         if symbol == pyglet.window.key.ESCAPE:
-            self.close()
+            if self._perks and self._perks.return_to_map and self._failure_label is None:
+                self._navigate(Action.CLOSE_PERKS)
+            else:
+                self.close()
         elif self._failure_label is not None:
             return
         elif self._perks:
-            if self._perks.ready and symbol == pyglet.window.key.ENTER:
+            if not self._perks.return_to_map and self._perks.ready and symbol == pyglet.window.key.ENTER:
                 self._submit(StartDuelCommand(self._last_snapshot.player_id))
+        elif self._map:
+            if isinstance(self._map, Exploration):
+                index = symbol - pyglet.window.key._1
+                if 0 <= index < len(self._map.buttons):
+                    self._take_exit(self._map.buttons[index][1])
+            elif symbol == pyglet.window.key.P:
+                self._navigate(Action.OPEN_PERKS)
+            elif self._map.can_enter and symbol == pyglet.window.key.ENTER:
+                self._navigate(Action.ENTER_CHAPEL)
         elif self._result and symbol in (pyglet.window.key.R, pyglet.window.key.ENTER):
             self._show_perks()
         elif symbol == pyglet.window.key.TAB:
@@ -138,6 +179,9 @@ class HUDWindow(pyglet.window.Window):
             return
         if self._perks:
             if button == pyglet.window.mouse.LEFT:
+                if self._perks.return_to_map and (x, y) in self._perks.back:
+                    self._navigate(Action.CLOSE_PERKS)
+                    return
                 if self._perks.fight and (x, y) in self._perks.fight:
                     self._submit(StartDuelCommand(self._last_snapshot.player_id))
                     return
@@ -145,6 +189,18 @@ class HUDWindow(pyglet.window.Window):
                     if (x, y) in card:
                         self._submit(LearnPerkCommand(self._last_snapshot.player_id, key))
                         return
+            return
+        if self._map:
+            if button == pyglet.window.mouse.LEFT:
+                point = self._map.point_at(x, y)
+                if isinstance(self._map, Exploration):
+                    self._take_exit(point)
+                elif point == "enter":
+                    self._navigate(Action.ENTER_CHAPEL)
+                elif point == "perks":
+                    self._navigate(Action.OPEN_PERKS)
+                elif point:
+                    self._map.select(point == "chapel")
             return
         if self._result and button == pyglet.window.mouse.LEFT and self._result.restart_at(x, y):
             self._show_perks()
@@ -206,6 +262,24 @@ class HUDWindow(pyglet.window.Window):
 
         if snapshot is not None:
             self._last_snapshot = snapshot
+            if snapshot.navigation and snapshot.navigation.screen is Screen.COMBAT:
+                if self._battle_room is None:
+                    pyglet.gl.glClearColor(*(c / 255 for c in NIGHT), 1.0)
+                    self._battle_room = pyglet.text.Label(
+                        snapshot.navigation.room.name, font_name=("Georgia", "Times New Roman"),
+                        font_size=22, color=(*PAPER, 255), anchor_x="center", anchor_y="center",
+                        x=self.width / 2, y=self.height / 5,
+                    )
+            elif self._battle_room is not None:
+                self._battle_room = None
+                pyglet.gl.glClearColor(*(c / 255 for c in Color.BACKGROUND.rgb), 1.0)
+            if snapshot.navigation and snapshot.navigation.screen in (Screen.MAP, Screen.EXPLORE):
+                self._perks = self._perk_data = self._result = None
+                if self._map is None or self._map.view != snapshot.navigation:
+                    panel = WorldMap if snapshot.navigation.screen is Screen.MAP else Exploration
+                    self._map = panel(snapshot.navigation, self.width, self.height)
+                return
+            self._map = None
             if snapshot.perks is None:
                 self._perks = self._perk_data = self._result = None
             elif self._perks or result_title(snapshot) is None:

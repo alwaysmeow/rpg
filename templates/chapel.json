@@ -1,0 +1,43 @@
+{
+  "name": "Ruined Chapel",
+  "entrance": "entrance",
+  "rooms": {
+    "entrance": {
+      "name": "Entrance",
+      "description": "Rain slips through the broken arch. A trail of wet footprints leads over the threshold. None lead out.",
+      "position": [0.50, 0.12],
+      "exits": [
+        {"label": "Pass through the arch", "to": "hall"}
+      ]
+    },
+    "hall": {
+      "name": "Main Hall",
+      "description": "Rotten pews lie on their sides. A thin line of candle wax runs down the steps. To the east, a door hangs by one hinge.",
+      "position": [0.50, 0.43],
+      "exits": [
+        {"label": "Climb the wax-stained steps", "to": "altar"},
+        {"label": "Open the crooked door", "to": "sacristy"},
+        {"label": "Follow the footprints back", "to": "entrance"}
+      ]
+    },
+    "sacristy": {
+      "name": "Sacristy",
+      "description": "A moth stirs inside an empty vestment. Behind the cupboard, a narrow passage smells of hot iron.",
+      "position": [0.77, 0.82],
+      "exits": [
+        {"label": "Slip behind the cupboard", "to": "altar"},
+        {"label": "Return through the door", "to": "hall"}
+      ]
+    },
+    "altar": {
+      "name": "Desecrated Altar",
+      "description": "A black stain spreads across the altar cloth. Pale light falls through a slit in the wall beside it.",
+      "position": [0.23, 0.82],
+      "encounter": "flaneur",
+      "exits": [
+        {"label": "Take the narrow passage", "to": "sacristy"},
+        {"label": "Descend the steps", "to": "hall"}
+      ]
+    }
+  }
+}

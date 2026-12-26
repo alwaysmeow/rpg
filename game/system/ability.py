@@ -2,6 +2,7 @@ from engine.system.system import System
 from engine.core.event import NoneEvent
 
 from game.component.ability import Owner, CastTime, Cooldown, ResourceCost
+from game.component.combat import CombatParticipation, CombatState
 from game.component.target import Target
 from game.component.behaviour import CompositeBehaviour
 from game.tag.tag import Dead, TargetAbility, Attack, Autocast
@@ -29,10 +30,18 @@ class AbilitySystem(System):
 
             self._invoke(ability_id, "on_cast")
 
+            delay = self._get_cast_time(ability_id)
             if self.world.has_tag(ability_id, Attack):
-                self.schedule(AttackCommand(ability_id), self._get_cast_time(ability_id))
+                member = self.world.get_component(caster_id, CombatParticipation)
+                if delay and member:
+                    command = DelayedAttackCommand(ability_id, member.combat_id)
+                    state = self.world.get_component(member.combat_id, CombatState)
+                    state.pending_attacks.add(command.unique_key())
+                    self.schedule(command, delay)
+                else:
+                    self.schedule(AttackCommand(ability_id), delay)
             else:
-                self.schedule(CastEndCommand(ability_id), self._get_cast_time(ability_id))
+                self.schedule(CastEndCommand(ability_id), delay)
 
             self.schedule(CooldownSetCommand(ability_id))
 

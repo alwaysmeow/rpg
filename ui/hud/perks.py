@@ -10,7 +10,8 @@ INK = (20, 20, 32)
 
 
 class PerkScreen:
-    def __init__(self, snapshot, width, height):
+    def __init__(self, snapshot, width, height, *, return_to_map=False):
+        self.return_to_map = return_to_map
         self.souls, self.nodes = snapshot
         self.ready = any(node.learned for node in self.nodes)
         self.resize(width, height)
@@ -79,7 +80,10 @@ class PerkScreen:
             if node.available:
                 self.buttons[node.key] = card
 
-        if self.ready:
+        if self.return_to_map:
+            self.back = box(cx, 75, 246, 40, GOLD, 1)
+            label("World map  [Esc]", cx, 75, 14, INK)
+        elif self.ready:
             self.fight = box(cx, 75, 246, 40, GOLD, 1)
             label("Fight  [Enter]", cx, 75, 14, INK)
         hint = "Click to learn permanently. Choose one perk per row."
